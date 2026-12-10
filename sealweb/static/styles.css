@@ -1,0 +1,76 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  background: #f2f5f9;
+  color: #1f2d3d;
+}
+header {
+  background: #143f6b;
+  color: #fff;
+  padding: 18px 28px;
+}
+header h1 { margin: 0 0 10px; font-size: 22px; }
+.pipeline { display: flex; align-items: center; gap: 12px; font-size: 14px; flex-wrap: wrap; }
+.arrow { color: #8fb8de; }
+.badge {
+  background: #2e86de;
+  border-radius: 14px;
+  padding: 4px 14px;
+  font-weight: 700;
+}
+.badge.FALLBACK { background: #c0392b; }
+.badge.CATCHING_UP { background: #e67e22; }
+.badge.READ_NEW { background: #8e44ad; }
+.badge.CUTOVER { background: #27ae60; }
+main { max-width: 1180px; margin: 22px auto; padding: 0 18px; }
+.card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 18px 22px;
+  margin-bottom: 18px;
+  box-shadow: 0 1px 4px rgba(20, 63, 107, 0.08);
+}
+.card h2 { margin: 0 0 14px; font-size: 17px; border-left: 4px solid #2e86de; padding-left: 10px; }
+.card h3 { margin: 16px 0 8px; font-size: 14px; color: #486581; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+.grid label { display: block; font-size: 12px; color: #7b8fa6; margin-bottom: 4px; }
+.grid strong { font-size: 16px; }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+button {
+  border: 1px solid #2e86de;
+  background: #fff;
+  color: #2e86de;
+  padding: 9px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+}
+button:hover { background: #eaf2fc; }
+button.primary { background: #2e86de; color: #fff; }
+button.primary:hover { background: #1f6fbe; }
+button.warn { border-color: #c0392b; color: #c0392b; }
+button.warn:hover { background: #fdecea; }
+button.ok { border-color: #27ae60; color: #27ae60; }
+button.ok:hover { background: #eafaf1; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { border: 1px solid #d9e2ec; padding: 7px 9px; text-align: center; }
+th { background: #f0f4f8; color: #486581; }
+td.fail { color: #c0392b; font-weight: 700; }
+.hint { font-size: 12px; color: #7b8fa6; margin-top: 12px; line-height: 1.6; }
+.reconcile { font-size: 13px; line-height: 1.8; }
+.reconcile .ok { color: #27ae60; font-weight: 700; }
+.reconcile .bad { color: #c0392b; font-weight: 700; }
+.reconcile pre {
+  background: #f6f8fa;
+  border-radius: 6px;
+  padding: 10px;
+  overflow-x: auto;
+  font-size: 12px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+.toast { font-size: 13px; min-height: 22px; }
+.toast .msg-ok { color: #27ae60; }
+.toast .msg-err { color: #c0392b; }
+.wrap { row-gap: 10px; }

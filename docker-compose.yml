@@ -1,0 +1,96 @@
+services:
+  # ① 独立旧库：预置 200 张历史封签，停写切流后冻结为只读
+  olddb:
+    image: postgres:16-alpine
+    container_name: seal-olddb
+    environment:
+      POSTGRES_DB: sealdb
+      POSTGRES_USER: sealadmin
+      POSTGRES_PASSWORD: adminpass
+    ports:
+      - "15432:5432"
+    volumes:
+      - olddb-data:/var/lib/postgresql/data
+      - ./olddb/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sealadmin -d sealdb && test $$(psql -U sealadmin -d sealdb -tAc 'SELECT count(*) FROM seals') -eq 200"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [sealnet]
+
+  # ② 独立新库：初始为空，追平同步后与旧库逐单一致
+  newdb:
+    image: postgres:16-alpine
+    container_name: seal-newdb
+    environment:
+      POSTGRES_DB: sealdb
+      POSTGRES_USER: sealadmin
+      POSTGRES_PASSWORD: adminpass
+    ports:
+      - "15433:5432"
+    volumes:
+      - newdb-data:/var/lib/postgresql/data
+      - ./newdb/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sealadmin -d sealdb"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [sealnet]
+
+  # ③ 消息队列：双写事件流（Redis Streams，消费组 + 未确认重投）
+  mq:
+    image: redis:7-alpine
+    container_name: seal-mq
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "16379:6379"
+    volumes:
+      - mq-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [sealnet]
+
+  # ④ 封签服务网页：业务 API + 切流控制 + 对账 + 值班页面
+  sealweb:
+    build: ./sealweb
+    container_name: seal-sealweb
+    environment:
+      OLD_DB_DSN: "host=olddb port=5432 dbname=sealdb user=seal_old_app password=oldpass"
+      NEW_DB_DSN: "host=newdb port=5432 dbname=sealdb user=seal_new_app password=newpass"
+      REDIS_URL: "redis://mq:6379/0"
+      OLD_DB_ROLE: "seal_old_app"
+      SEALWEB_PORT: "8080"
+    ports:
+      - "18080:8080"
+    depends_on:
+      olddb: {condition: service_healthy}
+      newdb: {condition: service_healthy}
+      mq: {condition: service_healthy}
+    networks: [sealnet]
+
+  # ⑤ 并发压测客户端：持续新签/改重/作废/查单，网页启停
+  loadclient:
+    build: ./loadclient
+    container_name: seal-loadclient
+    environment:
+      SEALWEB_URL: "http://sealweb:8080"
+      WORKER_THREADS: "4"
+      OP_INTERVAL: "0.02"
+      LEDGER_MAX: "300"
+    depends_on:
+      sealweb: {condition: service_healthy}
+    networks: [sealnet]
+
+networks:
+  sealnet:
+    driver: bridge
+
+volumes:
+  olddb-data:
+  newdb-data:
+  mq-data:

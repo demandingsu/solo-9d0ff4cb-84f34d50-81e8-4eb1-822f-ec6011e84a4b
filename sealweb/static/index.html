@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>充装站气瓶封签 · 换库切流演练台</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header>
+    <h1>气瓶封签换库切流演练台</h1>
+    <div class="pipeline">
+      <span id="stage-badge" class="badge">--</span>
+      <span class="arrow">→</span>
+      <span>① 追平同步</span>
+      <span class="arrow">→</span>
+      <span>② 切读新库</span>
+      <span class="arrow">→</span>
+      <span>③ 停写旧库</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>运行状态</h2>
+      <div class="grid" id="status-grid">
+        <div><label>当前阶段</label><strong id="stage">--</strong></div>
+        <div><label>新库写入故障</label><strong id="fault">--</strong></div>
+        <div><label>压测状态</label><strong id="load-control">--</strong></div>
+        <div><label>MQ 未回放事件</label><strong id="queue-pending">--</strong></div>
+        <div><label>旧库写入</label><strong id="old-frozen">--</strong></div>
+        <div><label>刷新时间</label><strong id="refresh-ts">--</strong></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>并发压测</h2>
+      <div class="btn-row">
+        <button class="primary" onclick="postAction('/load/start')">启动压测</button>
+        <button onclick="postAction('/load/stop')">停止压测</button>
+        <button onclick="postAction('/admin/reconcile')">立即对账</button>
+      </div>
+      <h3>服务端请求计数</h3>
+      <table>
+        <thead><tr><th>新签成功</th><th>改重成功</th><th>作废成功</th><th>失败请求</th></tr></thead>
+        <tbody><tr>
+          <td id="c-issue">0</td><td id="c-reweigh">0</td>
+          <td id="c-void">0</td><td id="c-fail" class="fail">0</td>
+        </tr></tbody>
+      </table>
+      <h3>压测客户端统计</h3>
+      <table>
+        <thead><tr><th>客户端</th><th>运行</th><th>阶段</th><th>成功</th><th>失败</th>
+          <th>新签</th><th>改重</th><th>作废</th><th>查单</th><th>重试</th></tr></thead>
+        <tbody id="load-stats-body"><tr><td colspan="10">暂无数据</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>切流操作（按顺序执行）</h2>
+      <div class="btn-row wrap">
+        <button onclick="postAction('/admin/catchup')">① 启动追平同步</button>
+        <button onclick="postAction('/admin/read-new')">② 切读新库</button>
+        <button onclick="postAction('/admin/cutover')">③ 停写旧库</button>
+        <button class="warn" onclick="postAction('/admin/fault/on')">模拟新库写入故障（退回旧库）</button>
+        <button class="ok" onclick="postAction('/admin/fault/off')">解除故障恢复</button>
+      </div>
+      <p class="hint">故障模拟仅在停写旧库之前可用；故障期间流量自动退回旧库、MQ 事件保留不丢，
+        解除后重新“启动追平同步”即可补齐再继续切流。</p>
+    </section>
+
+    <section class="card">
+      <h2>对账结果</h2>
+      <div id="reconcile" class="reconcile">尚未执行对账（可点击“立即对账”，页面每 3 秒自动刷新）</div>
+    </section>
+
+    <section class="card">
+      <h2>操作消息</h2>
+      <div id="toast" class="toast"></div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
